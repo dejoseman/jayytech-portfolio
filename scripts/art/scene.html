@@ -1,0 +1,135 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const params = new URLSearchParams(location.search);
+const theme = params.get("theme") || "light";
+const SIZE = Number(params.get("size") || 1200);
+
+const T = theme === "dark"
+  ? { glass: 0x1d3a66, glassOpacity: 0.62, edge: 0x7cb8ff, edgeOpacity: 0.9, metal: 0x9fb0c8, metalRough: 0.32,
+      module: 0x60a5fa, moduleEmissive: 0x2563eb, moduleEmissiveI: 0.55, gold: 0xf2c14e, env: 0.85, key: 1.4, rim: 0x60a5fa, rimI: 2.2 }
+  : { glass: 0xe2ebfa, glassOpacity: 0.46, edge: 0x2459d3, edgeOpacity: 0.7, metal: 0x8e9bb0, metalRough: 0.34,
+      module: 0x2459d3, moduleEmissive: 0x1e40af, moduleEmissiveI: 0.1, gold: 0xc9951a, env: 0.9, key: 1.7, rim: 0x9cc0ff, rimI: 1.4 };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, premultipliedAlpha: false });
+renderer.setPixelRatio(1);
+renderer.setSize(SIZE, SIZE);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.98;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = T.env;
+
+const camera = new THREE.PerspectiveCamera(26, 1, 0.1, 100);
+camera.position.set(6.2, 4.4, 7.9);
+camera.lookAt(0, -0.05, 0);
+
+const key = new THREE.DirectionalLight(0xffffff, T.key); key.position.set(3, 9, 4); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.camera.left = -4; key.shadow.camera.right = 4; key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
+key.shadow.radius = 6; key.shadow.bias = -0.0004; scene.add(key);
+const rim = new THREE.DirectionalLight(T.rim, T.rimI); rim.position.set(-6, 2, -5); scene.add(rim);
+scene.add(new THREE.AmbientLight(0xffffff, theme === "dark" ? 0.25 : 0.45));
+
+const root = new THREE.Group();
+scene.add(root);
+
+const glassMat = new THREE.MeshPhysicalMaterial({
+  color: T.glass, metalness: 0, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08,
+  transparent: true, opacity: T.glassOpacity, ior: 1.45, sheen: 0.4, sheenColor: new THREE.Color(T.edge),
+  side: THREE.DoubleSide, depthWrite: false,
+});
+const metalMat = new THREE.MeshPhysicalMaterial({ color: T.metal, metalness: 1, roughness: T.metalRough, clearcoat: 0.4, anisotropy: 0.7, anisotropyRotation: 0.0 });
+const moduleMat = new THREE.MeshPhysicalMaterial({ color: T.module, metalness: 0.2, roughness: 0.25, clearcoat: 1,
+  emissive: T.moduleEmissive, emissiveIntensity: T.moduleEmissiveI });
+const goldMat = new THREE.MeshPhysicalMaterial({ color: T.gold, metalness: 1, roughness: 0.22, clearcoat: 0.6 });
+
+// Three architectural layers: interface (top), API (middle), data (bottom)
+const W = 2.5, D = 1.7, H = 0.16, GAP = 0.95;
+const layers = [
+  { y:  GAP, rot: 0.0,  x:  0.10, z: -0.05 },
+  { y:  0.0, rot: 0.0,  x:  0.0,  z:  0.0  },
+  { y: -GAP, rot: 0.0,  x: -0.10, z:  0.05 },
+];
+const slabGeo = new RoundedBoxGeometry(W, H, D, 6, 0.06);
+const edgeGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(W - 0.04, H, D - 0.04));
+layers.forEach((L, i) => {
+  const slab = new THREE.Mesh(slabGeo, glassMat);
+  slab.position.set(L.x, L.y, L.z);
+  slab.renderOrder = 2;
+  slab.receiveShadow = true;
+  root.add(slab);
+  const edges = new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ color: T.edge, transparent: true, opacity: T.edgeOpacity * (i === 0 ? 1 : 0.75) }));
+  edges.position.copy(slab.position);
+  root.add(edges);
+});
+
+// Modules sitting on each layer (components, services, tables)
+const mod = (w, h, d) => new RoundedBoxGeometry(w, h, d, 4, Math.min(w, h, d) * 0.22);
+const place = (mesh, x, y, z) => { mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; root.add(mesh); return mesh; };
+const topY = (i) => layers[i].y + H / 2;
+// interface layer: a few panels
+place(new THREE.Mesh(mod(0.9, 0.08, 0.55), moduleMat), -0.55 + 0.10, topY(0) + 0.04, -0.25 - 0.05);
+place(new THREE.Mesh(mod(0.5, 0.08, 0.55), metalMat),   0.35 + 0.10, topY(0) + 0.04, -0.25 - 0.05);
+place(new THREE.Mesh(mod(1.45, 0.06, 0.32), metalMat),  -0.30 + 0.10, topY(0) + 0.03,  0.40 - 0.05);
+place(new THREE.Mesh(mod(0.32, 0.18, 0.32), goldMat),   0.80 + 0.10, topY(0) + 0.09,  0.40 - 0.05);
+// API layer: service blocks
+[-0.8, -0.27, 0.26, 0.79].forEach((x, k) =>
+  place(new THREE.Mesh(mod(0.36, 0.22, 0.36), k === 1 ? moduleMat : metalMat), x, topY(1) + 0.11, -0.2));
+place(new THREE.Mesh(mod(1.9, 0.05, 0.22), moduleMat), 0, topY(1) + 0.025, 0.45);
+// data layer: cylinders (tables)
+const cyl = new THREE.CylinderGeometry(0.24, 0.24, 0.34, 48);
+[-0.65, 0.0, 0.65].forEach((x, k) => place(new THREE.Mesh(cyl, k === 1 ? moduleMat : metalMat), x - 0.10, topY(2) + 0.17, 0.05));
+
+// Brushed-metal connectors between layers + nodes
+const pillar = (x, z, y0, y1) => {
+  const len = y1 - y0;
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 24), metalMat);
+  m.position.set(x, (y0 + y1) / 2, z); m.castShadow = true; root.add(m);
+  [y0, y1].forEach((y) => { const n = new THREE.Mesh(new THREE.SphereGeometry(0.05, 32, 16), metalMat); n.position.set(x, y, z); root.add(n); });
+};
+[[-1.0, -0.6], [1.0, 0.6], [-1.0, 0.6], [1.0, -0.6]].forEach(([x, z]) => {
+  pillar(x + 0.05, z, layers[1].y + H / 2, layers[0].y - H / 2);
+  pillar(x - 0.05, z, layers[2].y + H / 2, layers[1].y - H / 2);
+});
+// A single glowing data path through all three layers
+const pathMat = new THREE.MeshBasicMaterial({ color: T.edge, transparent: true, opacity: theme === "dark" ? 0.95 : 0.75 });
+const path = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, GAP * 2 + 0.6, 16), pathMat);
+path.position.set(0.0, 0.0, 0.45 + 0.2); root.add(path);
+
+// Soft contact shadow on an invisible floor (keeps the PNG transparent)
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: theme === "dark" ? 0.45 : 0.14 }));
+floor.rotation.x = -Math.PI / 2; floor.position.y = layers[2].y - H / 2 - 0.35; floor.receiveShadow = true; root.add(floor);
+// the bottom slab casts a soft footprint
+const footprint = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+footprint.position.set(layers[2].x, layers[2].y, layers[2].z); footprint.castShadow = true; root.add(footprint);
+
+root.rotation.y = -0.18;
+root.position.y = 0.05;
+
+renderer.render(scene, camera);
+document.title = "rendered";
+</script>
+</body>
+</html>

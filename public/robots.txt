@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://jayytech.vercel.app/sitemap.xml
+Sitemap: https://jayytech-portfolio7.vercel.app/sitemap.xml

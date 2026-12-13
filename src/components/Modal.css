@@ -1,0 +1,106 @@
+/* ─── Shared dialog: project case studies and the certificate viewer ─── */
+.jt-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: grid;
+    place-items: center;
+    padding: clamp(0.5rem, 3vw, 2rem);
+    color: var(--text);
+}
+
+.jt-modal :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.jt-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--overlay);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: jt-modal-fade 0.2s var(--ease);
+}
+
+.jt-modal__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-height: min(92vh, 980px);
+    max-height: min(92dvh, 980px);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: jt-modal-rise 0.28s var(--ease);
+}
+
+.jt-modal__panel--md { max-width: 820px; }
+.jt-modal__panel--lg { max-width: 1060px; }
+
+.jt-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.15rem 1.15rem 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.jt-modal__heading { min-width: 0; }
+
+.jt-modal__title {
+    font-size: var(--fs-lg);
+    font-weight: 640;
+    letter-spacing: var(--tracking-snug);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.jt-modal__subtitle {
+    margin-top: 0.3rem;
+    color: var(--text-3);
+    font-size: var(--fs-sm);
+}
+
+.jt-modal__close { flex-shrink: 0; }
+
+.jt-modal__body {
+    padding: clamp(1.15rem, 3vw, 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.jt-modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0.9rem 1.5rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+@keyframes jt-modal-fade { from { opacity: 0; } }
+@keyframes jt-modal-rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+
+@media (max-width: 640px) {
+    .jt-modal { padding: 0; place-items: end stretch; }
+    .jt-modal__panel {
+        max-height: 94vh;
+        max-height: 94dvh;
+        border-radius: var(--r-lg) var(--r-lg) 0 0;
+    }
+    .jt-modal__header { padding: 0.9rem 0.9rem 0.8rem 1.15rem; }
+    .jt-modal__footer { padding: 0.8rem 1.15rem calc(0.8rem + env(safe-area-inset-bottom)); }
+    .jt-modal__footer > * { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jt-modal__backdrop,
+    .jt-modal__panel { animation: none; }
+}

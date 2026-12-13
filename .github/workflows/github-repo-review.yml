@@ -1,0 +1,27 @@
+# Weekly check that reports GitHub repositories not yet reviewed for the portfolio.
+# It never commits, publishes or edits anything: it only fails (and lists the
+# repositories in the job log) when a new repository needs a decision, or when a
+# repository in src/data/projects.js has been renamed, deleted or made private.
+name: Portfolio repo review
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays, 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: List repositories that need review
+        run: node scripts/sync-github.mjs --check
+        env:
+          # The default Actions token is enough for reading public repositories.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

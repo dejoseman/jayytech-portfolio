@@ -1,583 +1,403 @@
-import React, { useState } from "react";
-import {
-    ExternalLink,
-    Github,
-    Layers,
-    Smartphone,
-    Palette,
-    Bot,
-    Zap,
-    ArrowRight,
-    TrendingUp,
-    Clock,
-    Code2,
-    Users,
-    Globe,
-    Sparkles,
-} from "lucide-react";
-import { motion } from "framer-motion";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, CirclePlay, Github } from "lucide-react";
+import Modal from "./Modal";
+import SectionHeading from "./sections/SectionHeading";
+import { projects, PROJECT_CATEGORIES } from "../data/projects";
+import githubMeta from "../data/github-metadata.json";
 import "./ProjectShowcase.css";
 
-/* ─────────────────────────────────────────────
-   PROJECT DATA — Organized by Category
-   ───────────────────────────────────────────── */
+const GITHUB_USER = "dejoseman";
+const HASH_PREFIX = "#project-";
 
-const projectCategories = [
-    {
-        id: "fullstack",
-        icon: <Layers size={22} />,
-        title: "Full-Stack Web Apps",
-        hook: "Not Just Code. Digital Experiences.",
-        description:
-            "End-to-end platforms built for scale — from payment gateways to real-time dashboards. Every line of code is engineered to deliver measurable business impact and flawless user journeys.",
-        metrics: [
-            { label: "Projects Shipped", value: "15+" },
-            { label: "Technologies", value: "React, Node, Python" },
-            { label: "Uptime Achieved", value: "99.9%" },
-            { label: "Users Served", value: "10K+" },
-        ],
-        projects: [
-            {
-                title: "AgroInvest Platform",
-                category: "fullstack",
-                description:
-                    "A full-featured agricultural investment platform with Paystack payment integration, admin dashboards, real-time portfolio tracking, and automated ROI calculations.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&h=600&fit=crop",
-                techStack: ["React", "Node.js", "MongoDB", "Paystack", "Express"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-            {
-                title: "GymNTonic E-Commerce",
-                category: "fullstack",
-                description:
-                    "Modern fitness e-commerce platform with shopping cart, secure checkout, inventory management, and analytics dashboard for store owners.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop",
-                techStack: ["React", "Express", "PostgreSQL", "Stripe", "Redis"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-            {
-                title: "Real-Time Chat Application",
-                category: "fullstack",
-                description:
-                    "WebSocket-powered messaging platform with end-to-end encryption, file sharing, read receipts, and group chat functionality.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1611746872915-64382b5c76da?w=800&h=600&fit=crop",
-                techStack: ["Next.js", "Socket.io", "MongoDB", "Redis"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-            {
-                title: "SaaS Analytics Dashboard",
-                category: "fullstack",
-                description:
-                    "Enterprise-grade analytics platform with real-time data visualization, custom report generation, and team collaboration features.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop",
-                techStack: ["React", "Python", "PostgreSQL", "D3.js", "AWS"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-        ],
-    },
-    {
-        id: "mobile",
-        icon: <Smartphone size={22} />,
-        title: "Mobile Applications",
-        hook: "Pocket-Sized Powerhouses.",
-        description:
-            "Native-feel mobile experiences that users love and keep coming back to. Crafted with performance-first architecture and buttery-smooth animations that feel right at home on any device.",
-        metrics: [
-            { label: "Apps Delivered", value: "8+" },
-            { label: "Platforms", value: "iOS & Android" },
-            { label: "Avg Rating", value: "4.8★" },
-            { label: "Downloads", value: "5K+" },
-        ],
-        projects: [
-            {
-                title: "FitTrack Pro",
-                category: "mobile",
-                description:
-                    "Comprehensive fitness tracking app with workout plans, calorie counting, progress analytics, and social features for community challenges.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?w=800&h=600&fit=crop",
-                techStack: ["React Native", "Firebase", "Redux", "Node.js"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-            {
-                title: "TaskFlow Mobile",
-                category: "mobile",
-                description:
-                    "Productivity app with drag-and-drop task management, smart notifications, real-time collaboration, and intelligent task prioritization using AI.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=600&fit=crop",
-                techStack: ["React Native", "Firebase", "Tailwind"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-            {
-                title: "QuickPay Wallet",
-                category: "mobile",
-                description:
-                    "Digital wallet application with peer-to-peer transfers, bill payments, transaction history, and biometric authentication security.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=600&fit=crop",
-                techStack: ["Flutter", "Dart", "Firebase", "Stripe SDK"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-        ],
-    },
-    {
-        id: "ai-bots",
-        icon: <Bot size={22} />,
-        title: "AI & Bot Development",
-        hook: "Intelligence, Automated.",
-        description:
-            "From customer-facing chatbots to complex AI integrations — building intelligent systems that automate the mundane and amplify human capability, saving businesses thousands of hours.",
-        metrics: [
-            { label: "Bots Deployed", value: "12+" },
-            { label: "Automation Rate", value: "80%+" },
-            { label: "Platforms", value: "Telegram, Discord" },
-            { label: "Messages Handled", value: "1M+" },
-        ],
-        projects: [
-            {
-                title: "AI Customer Support Bot",
-                category: "ai-bots",
-                description:
-                    "GPT-powered customer service bot that handles 80% of inquiries autonomously, with seamless handoff to human agents and learning from past interactions.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=600&fit=crop",
-                techStack: ["Python", "OpenAI API", "FastAPI", "PostgreSQL"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-            {
-                title: "Telegram Payment Bot",
-                category: "ai-bots",
-                description:
-                    "Multi-currency payment bot for Telegram with escrow services, automated invoicing, dispute resolution, and real-time transaction notifications.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800&h=600&fit=crop",
-                techStack: ["Node.js", "Telegraf", "MongoDB", "Paystack"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-            {
-                title: "Content Generation Engine",
-                category: "ai-bots",
-                description:
-                    "AI-powered content creation platform that generates blog posts, social media captions, and marketing copy with brand voice consistency.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1655720828018-edd2daec9349?w=800&h=600&fit=crop",
-                techStack: ["Python", "LangChain", "React", "OpenAI"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-        ],
-    },
-    {
-        id: "uiux",
-        icon: <Palette size={22} />,
-        title: "UI/UX Design",
-        hook: "Where Pixels Meet Purpose.",
-        description:
-            "Designing interfaces that don't just look stunning — they convert. Every interaction is intentional, every layout is data-informed, and every pixel serves the user's journey toward their goal.",
-        metrics: [
-            { label: "Designs Delivered", value: "20+" },
-            { label: "Tools", value: "Figma, Adobe XD" },
-            { label: "Conversion Lift", value: "35%+" },
-            { label: "Client Satisfaction", value: "100%" },
-        ],
-        projects: [
-            {
-                title: "FinTech Dashboard Redesign",
-                category: "uiux",
-                description:
-                    "Complete redesign of a financial technology platform with improved data visualization, streamlined workflows, and a 40% reduction in user drop-off rates.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop",
-                techStack: ["Figma", "Prototyping", "User Research", "A/B Testing"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: true,
-            },
-            {
-                title: "E-Learning Platform UI",
-                category: "uiux",
-                description:
-                    "Designed an intuitive learning management system with gamification elements, progress tracking, and accessible design for diverse user demographics.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1501504905252-473c47e087f8?w=800&h=600&fit=crop",
-                techStack: ["Figma", "Adobe XD", "Illustrator", "Miro"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-            {
-                title: "Health & Wellness App Design",
-                category: "uiux",
-                description:
-                    "Crafted a calming, accessible mobile app interface for mental wellness tracking with soothing color palettes and micro-interaction design.",
-                imageURL:
-                    "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=600&fit=crop",
-                techStack: ["Figma", "Principle", "User Testing", "Design System"],
-                liveLink: "#",
-                codeLink: "#",
-                featured: false,
-            },
-        ],
-    },
-];
+const categoryLabel = (id) => PROJECT_CATEGORIES.find((c) => c.id === id)?.label ?? "Project";
 
-/* Unsplash: let the CDN serve WebP/AVIF at a sensible quality */
-const optimizeImage = (url) =>
-    url.includes("images.unsplash.com") && !url.includes("auto=format") ? `${url}&auto=format&q=70` : url;
-
-/* ─────────────────────────────────────────────
-   ANIMATION VARIANTS
-   ───────────────────────────────────────────── */
-
-const fadeUp = {
-    hidden: { opacity: 0, y: 50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: "easeOut" } },
+/** Registry entry + build-time GitHub metadata (missing metadata simply hides those details). */
+const withMeta = (p) => {
+    const meta = p.repo ? githubMeta?.repos?.[p.repo] : null;
+    const missing = p.repo && githubMeta?.missing?.includes(p.repo);
+    return {
+        ...p,
+        repoUrl: missing ? null : meta?.url ?? (p.repo ? `https://github.com/${GITHUB_USER}/${p.repo}` : null),
+        pushedAt: meta?.pushedAt ?? null,
+        license: meta?.license ?? null,
+    };
 };
 
-const fadeLeft = {
-    hidden: { opacity: 0, x: -40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: "easeOut" } },
+const formatMonth = (iso) => (iso ? new Date(iso).toLocaleDateString("en-GB", { month: "short", year: "numeric" }) : null);
+
+const hostOf = (url) => {
+    try {
+        return new URL(url).host.replace(/^www\./, "");
+    } catch {
+        return "";
+    }
 };
 
-const fadeRight = {
-    hidden: { opacity: 0, x: 40 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: "easeOut" } },
-};
+const isLive = (status) => /live|production/i.test(status);
 
-const stagger = {
-    visible: { transition: { staggerChildren: 0.12 } },
-};
-
-const scaleIn = {
-    hidden: { opacity: 0, scale: 0.9 },
-    visible: { opacity: 1, scale: 1, transition: { duration: 0.5, ease: "easeOut" } },
-};
-
-/* ─────────────────────────────────────────────
-   CATEGORY FILTER TABS
-   ───────────────────────────────────────────── */
-
-const CategoryTabs = ({ categories, activeCategory, onCategoryChange }) => (
-    <motion.div
-        role="group"
-        aria-label="Filter projects by category"
-        className="showcase-tabs"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true }}
-        variants={fadeUp}
-    >
-        <button
-            type="button"
-            className={`showcase-tab ${activeCategory === "all" ? "active" : ""}`}
-            onClick={() => onCategoryChange("all")}
-            aria-pressed={activeCategory === "all"}
-            aria-label="All Work"
-        >
-            <Sparkles size={16} />
-            <span>All Work</span>
-        </button>
-        {categories.map((cat) => (
-            <button
-                type="button"
-                key={cat.id}
-                className={`showcase-tab ${activeCategory === cat.id ? "active" : ""}`}
-                onClick={() => onCategoryChange(cat.id)}
-                aria-pressed={activeCategory === cat.id}
-                aria-label={cat.title}
-            >
-                {cat.icon}
-                <span>{cat.title}</span>
-            </button>
-        ))}
-    </motion.div>
-);
-
-/* ─────────────────────────────────────────────
-   PROJECT CARD COMPONENT
-   ───────────────────────────────────────────── */
-
-const ProjectCard = ({ project, featured }) => {
-    const hasLiveLink = project.liveLink && project.liveLink !== "#";
-    const hasCodeLink = project.codeLink && project.codeLink !== "#";
-
+/* Real screenshot of the live deployment in a browser frame */
+const Preview = ({ project, sizes, eager = false, caption = false }) => {
+    if (!project.preview) {
+        return (
+            <div className="shot shot--empty" aria-hidden="true">
+                <span>{project.title}</span>
+            </div>
+        );
+    }
+    const { src, small, page, captured } = project.preview;
     return (
-        <motion.article
-            className={`showcase-card ${featured ? "showcase-card--featured" : ""}`}
-            variants={scaleIn}
-        >
-            {/* Image area */}
-            <div className="showcase-card__image-wrapper">
+        <figure className="shot">
+            <div className="shot__bar" aria-hidden="true">
+                <span className="shot__dots"><i /><i /><i /></span>
+                <span className="shot__url">{hostOf(project.liveUrl)}</span>
+            </div>
+            <div className="shot__frame">
                 <img
-                    src={optimizeImage(project.imageURL)}
-                    alt={`${project.title} preview`}
-                    className="showcase-card__image"
+                    src={src}
+                    srcSet={small ? `${small} 480w, ${src} 800w` : undefined}
+                    sizes={sizes}
+                    alt={`Screenshot of the ${project.title} ${page.toLowerCase()}`}
                     width="800"
-                    height="600"
-                    loading="lazy"
+                    height="450"
+                    loading={eager ? "eager" : "lazy"}
                     decoding="async"
                 />
-                {/* Gradient overlay */}
-                <div className="showcase-card__overlay" aria-hidden="true" />
+            </div>
+            {caption && (
+                <figcaption className="shot__caption">
+                    {page} of the live site, captured{" "}
+                    {new Date(captured).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}.
+                </figcaption>
+            )}
+        </figure>
+    );
+};
 
-                {/* Hover actions */}
-                <div className="showcase-card__actions">
-                    {hasLiveLink ? (
-                        <a
-                            href={project.liveLink}
-                            className="showcase-card__action-btn showcase-card__action-btn--primary"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            <ExternalLink size={15} />
-                            <span>View Live Project</span>
-                            <span className="showcase-card__btn-glow" aria-hidden="true" />
-                        </a>
-                    ) : (
-                        <a
-                            href="#contact"
-                            className="showcase-card__action-btn showcase-card__action-btn--primary"
-                            title="Live demo available upon inquiry"
-                        >
-                            <ExternalLink size={15} />
-                            <span>Demo on Request</span>
-                            <span className="showcase-card__btn-glow" aria-hidden="true" />
-                        </a>
+const Status = ({ status }) => (
+    <span className={`status ${isLive(status) ? "status--live" : ""}`}>
+        <span className="status__dot" aria-hidden="true" />
+        {status}
+    </span>
+);
+
+const ProjectLinks = ({ project, onOpen, compact = false }) => (
+    <div className="plinks">
+        <button type="button" className={`btn ${compact ? "btn-secondary btn-sm" : "btn-primary"}`} onClick={() => onOpen(project.slug)}>
+            {compact ? "Details" : "Read the case study"} <ArrowRight size={16} aria-hidden="true" />
+            <span className="sr-only"> — {project.title}</span>
+        </button>
+        {project.liveUrl && (
+            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className={`btn btn-ghost ${compact ? "btn-sm" : ""}`}>
+                Live site <ArrowUpRight size={16} aria-hidden="true" />
+                <span className="sr-only"> of {project.title} (opens in a new tab)</span>
+            </a>
+        )}
+        {project.repoUrl && (
+            <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="icon-btn plinks__gh"
+                aria-label={`${project.title} source code on GitHub (opens in a new tab)`}
+                title="Source code on GitHub"
+            >
+                <Github size={18} aria-hidden="true" />
+            </a>
+        )}
+    </div>
+);
+
+/* Featured: large editorial row, alternating sides */
+const FeatureRow = ({ project, index, onOpen }) => (
+    <article className={`feature ${index % 2 ? "feature--flip" : ""}`} aria-labelledby={`feature-${project.slug}`}>
+        <div className="feature__media" data-reveal onClick={() => onOpen(project.slug)}>
+            <Preview project={project} sizes="(max-width: 900px) 92vw, 680px" />
+        </div>
+        <div className="feature__body" data-reveal style={{ "--reveal-i": 1 }}>
+            <p className="feature__meta">
+                <span className="feature__index">{String(index + 1).padStart(2, "0")}</span>
+                <span>{categoryLabel(project.category)}</span>
+                <Status status={project.status} />
+            </p>
+            <h3 id={`feature-${project.slug}`} className="feature__title">
+                {project.title}
+                <span className="feature__subtitle">{project.subtitle}</span>
+            </h3>
+            <p className="feature__summary">{project.summary}</p>
+            <ul className="feature__points" aria-label="Highlights">
+                {project.features.slice(0, 3).map((f) => (
+                    <li key={f}>{f}</li>
+                ))}
+            </ul>
+            <p className="stackline">
+                <span className="sr-only">Technologies: </span>
+                {project.stack.slice(0, 6).join(" · ")}
+            </p>
+            <ProjectLinks project={project} onOpen={onOpen} />
+        </div>
+    </article>
+);
+
+/* Remaining projects: compact cards */
+const ProjectCard = ({ project, onOpen }) => (
+    <article className="pcard" data-reveal aria-labelledby={`card-${project.slug}`}>
+        <div className="pcard__media" onClick={() => onOpen(project.slug)}>
+            <Preview project={project} sizes="(max-width: 700px) 92vw, 560px" />
+        </div>
+        <div className="pcard__body">
+            <p className="feature__meta">
+                <span>{categoryLabel(project.category)}</span>
+                <Status status={project.status} />
+            </p>
+            <h3 id={`card-${project.slug}`} className="pcard__title">
+                {project.title}
+                <span className="feature__subtitle">{project.subtitle}</span>
+            </h3>
+            <p className="pcard__summary">{project.summary}</p>
+            <p className="stackline">
+                <span className="sr-only">Technologies: </span>
+                {project.stack.slice(0, 5).join(" · ")}
+            </p>
+            <ProjectLinks project={project} onOpen={onOpen} compact />
+        </div>
+    </article>
+);
+
+/* Architecture: the system's layers as found in the code, drawn top to bottom */
+const Architecture = ({ layers }) => (
+    <ol className="arch" aria-label="System layers, from the interface down">
+        {layers.map((l, i) => (
+            <li key={l.layer} className="arch__layer" style={{ "--i": i }}>
+                <span className="arch__name">{l.layer}</span>
+                <ul className="arch__items">
+                    {l.items.map((it) => (
+                        <li key={it}>{it}</li>
+                    ))}
+                </ul>
+            </li>
+        ))}
+    </ol>
+);
+
+const Block = ({ title, children }) => (
+    <section className="cs__block">
+        <h3 className="cs__heading">{title}</h3>
+        {children}
+    </section>
+);
+
+const CaseStudy = ({ project, onClose }) => {
+    const updated = formatMonth(project?.pushedAt);
+    return (
+        <Modal
+            open={Boolean(project)}
+            onClose={onClose}
+            size="lg"
+            title={project ? `${project.title} — ${project.subtitle}` : ""}
+            subtitle={project ? `${categoryLabel(project.category)} · ${project.status}${updated ? ` · Updated ${updated}` : ""}` : ""}
+            footer={
+                project && (
+                    <>
+                        {project.liveUrl && (
+                            <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
+                                Open live site <ArrowUpRight size={16} aria-hidden="true" />
+                            </a>
+                        )}
+                        {project.repoUrl && (
+                            <a href={project.repoUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                                <Github size={16} aria-hidden="true" /> Repository
+                            </a>
+                        )}
+                        {project.demoVideoUrl && (
+                            <a href={project.demoVideoUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                                <CirclePlay size={16} aria-hidden="true" /> Demo video
+                            </a>
+                        )}
+                    </>
+                )
+            }
+        >
+            {project && (
+                <article className="cs">
+                    <p className="cs__lead">{project.summary}</p>
+                    <Preview project={project} sizes="(max-width: 900px) 92vw, 1000px" eager caption />
+
+                    <div className="cs__split">
+                        <Block title="The problem">
+                            <p>{project.problem}</p>
+                        </Block>
+                        <Block title="The solution">
+                            <p>{project.solution}</p>
+                        </Block>
+                    </div>
+
+                    {project.architecture?.length > 0 && (
+                        <Block title="Architecture">
+                            <Architecture layers={project.architecture} />
+                        </Block>
                     )}
-                    {hasCodeLink ? (
-                        <a
-                            href={project.codeLink}
-                            className="showcase-card__action-btn showcase-card__action-btn--secondary"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            <Github size={15} />
-                            <span>Source Code</span>
-                        </a>
-                    ) : (
-                        <span
-                            className="showcase-card__action-btn showcase-card__action-btn--secondary showcase-card__action-btn--disabled"
-                            title="Code protected under client NDA / proprietary"
-                        >
-                            <Github size={15} />
-                            <span>Private Repo (NDA)</span>
-                        </span>
+
+                    <Block title="Implemented features">
+                        <ul className="cs__list">
+                            {project.features.map((f) => (
+                                <li key={f}>{f}</li>
+                            ))}
+                        </ul>
+                    </Block>
+
+                    {project.highlights?.length > 0 && (
+                        <Block title="Engineering & security notes">
+                            <ul className="cs__list cs__list--muted">
+                                {project.highlights.map((h) => (
+                                    <li key={h}>{h}</li>
+                                ))}
+                            </ul>
+                        </Block>
                     )}
+
+                    <Block title="Technology">
+                        <ul className="chips">
+                            {project.stack.map((t) => (
+                                <li key={t} className="chip">{t}</li>
+                            ))}
+                        </ul>
+                    </Block>
+
+                    <dl className="cs__facts">
+                        <div><dt>My role</dt><dd>{project.role}</dd></div>
+                        <div><dt>Status</dt><dd>{project.status}</dd></div>
+                        {project.license && <div><dt>Licence</dt><dd>{project.license}</dd></div>}
+                        {project.liveNote && <div><dt>Deployment</dt><dd>{project.liveNote}</dd></div>}
+                    </dl>
+                </article>
+            )}
+        </Modal>
+    );
+};
+
+const ProjectShowcase = () => {
+    const all = useMemo(() => projects.map(withMeta), []);
+    const featured = all.filter((p) => p.featured);
+    const more = all.filter((p) => !p.featured);
+    const [expanded, setExpanded] = useState(false);
+    const [openSlug, setOpenSlug] = useState(null);
+
+    // Deep links: #project-<slug> opens that project's case study
+    useEffect(() => {
+        const fromHash = () => {
+            const { hash } = window.location;
+            if (hash.startsWith(HASH_PREFIX)) {
+                const slug = decodeURIComponent(hash.slice(HASH_PREFIX.length));
+                if (all.some((p) => p.slug === slug)) setOpenSlug(slug);
+            }
+        };
+        fromHash();
+        window.addEventListener("hashchange", fromHash);
+        return () => window.removeEventListener("hashchange", fromHash);
+    }, [all]);
+
+    const open = useCallback((slug) => {
+        setOpenSlug(slug);
+        history.replaceState(null, "", `${HASH_PREFIX}${slug}`);
+    }, []);
+
+    const close = useCallback(() => {
+        setOpenSlug(null);
+        if (window.location.hash.startsWith(HASH_PREFIX)) {
+            history.replaceState(null, "", window.location.pathname + window.location.search);
+        }
+    }, []);
+
+    const toggle = () => {
+        if (expanded) {
+            setExpanded(false);
+            document.getElementById("more-projects-anchor")?.scrollIntoView({ block: "center" });
+        } else {
+            setExpanded(true);
+        }
+    };
+
+    const liveCount = all.filter((p) => p.liveUrl && p.slug !== "jayytech-portfolio").length;
+
+    const jsonLd = useMemo(
+        () =>
+            JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                name: "Software projects by Okechukwu Joseph",
+                itemListElement: all.map((p, i) => ({
+                    "@type": "ListItem",
+                    position: i + 1,
+                    item: {
+                        "@type": "SoftwareSourceCode",
+                        name: `${p.title} — ${p.subtitle}`,
+                        description: p.summary,
+                        codeRepository: p.repoUrl ?? undefined,
+                        programmingLanguage: p.stack.slice(0, 4),
+                        author: { "@type": "Person", name: "Okechukwu Joseph" },
+                        ...(p.liveUrl ? { url: p.liveUrl } : {}),
+                    },
+                })),
+            }).replace(/</g, "\\u003c"),
+        [all]
+    );
+
+    return (
+        <section id="work" className="section work" aria-labelledby="work-title">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+            <div className="container">
+                <SectionHeading
+                    id="work-title"
+                    index="01"
+                    label="Selected work"
+                    title="Products I've designed, built and shipped."
+                    lede={`${all.length} public projects from my GitHub, ${liveCount} of them live. Each is described from its source code, and the screenshots are of the live sites.`}
+                />
+
+                <div className="features">
+                    {featured.map((p, i) => (
+                        <FeatureRow key={p.slug} project={p} index={i} onOpen={open} />
+                    ))}
                 </div>
 
-                {/* Featured badge */}
-                {featured && (
-                    <div className="showcase-card__badge">
-                        <Zap size={12} />
-                        Featured
+                {more.length > 0 && (
+                    <div className="more" id="more-projects-anchor">
+                        {expanded && (
+                            <div id="more-projects" className="more__grid">
+                                {more.map((p) => (
+                                    <ProjectCard key={p.slug} project={p} onOpen={open} />
+                                ))}
+                            </div>
+                        )}
+                        <div className="more__actions">
+                            <button
+                                type="button"
+                                className="btn btn-secondary btn-lg"
+                                onClick={toggle}
+                                aria-expanded={expanded}
+                                aria-controls="more-projects"
+                            >
+                                {expanded ? (
+                                    <>
+                                        Show fewer projects <ChevronUp size={18} aria-hidden="true" />
+                                    </>
+                                ) : (
+                                    <>
+                                        View all projects <span className="count-pill">+{more.length}</span>
+                                        <ChevronDown size={18} aria-hidden="true" />
+                                    </>
+                                )}
+                            </button>
+                            <a href={`https://github.com/${GITHUB_USER}`} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-lg">
+                                <Github size={18} aria-hidden="true" /> All repositories on GitHub
+                                <span className="sr-only"> (opens in a new tab)</span>
+                            </a>
+                        </div>
                     </div>
                 )}
             </div>
 
-            {/* Content area */}
-            <div className="showcase-card__content">
-                <div className="showcase-card__tech-stack">
-                    {project.techStack.map((tech) => (
-                        <span key={tech} className="showcase-card__tech-pill">
-                            {tech}
-                        </span>
-                    ))}
-                </div>
-                <h4 className="showcase-card__title">{project.title}</h4>
-                <p className="showcase-card__description">{project.description}</p>
-
-                <div className="showcase-card__footer">
-                    {hasLiveLink ? (
-                        <a
-                            href={project.liveLink}
-                            className="showcase-card__case-study-link"
-                            target="_blank"
-                            rel="noreferrer"
-                        >
-                            Read Case Study <ArrowRight size={14} />
-                        </a>
-                    ) : (
-                        <a
-                            href="#contact"
-                            className="showcase-card__case-study-link"
-                        >
-                            Inquire About Project <ArrowRight size={14} />
-                        </a>
-                    )}
-                </div>
-            </div>
-        </motion.article>
-    );
-};
-
-/* ─────────────────────────────────────────────
-   CATEGORY SECTION COMPONENT
-   ───────────────────────────────────────────── */
-
-const CategorySection = ({ category, index }) => {
-    const isReversed = index % 2 !== 0;
-
-    return (
-        <div className="showcase-category" id={`category-${category.id}`}>
-            {/* Decorative background element */}
-            <div className="showcase-category__bg-accent" aria-hidden="true" />
-
-            <div className={`showcase-category__layout ${isReversed ? "reversed" : ""}`}>
-                {/* ── Header & Hook ── */}
-                <motion.div
-                    className="showcase-category__header"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.2 }}
-                    variants={isReversed ? fadeRight : fadeLeft}
-                >
-                    <div className="showcase-category__header-inner">
-                        <div className="showcase-category__icon-badge">
-                            {category.icon}
-                        </div>
-
-                        <span className="showcase-category__label">{category.title}</span>
-
-                        <h3 className="showcase-category__hook">{category.hook}</h3>
-
-                        <p className="showcase-category__description">
-                            {category.description}
-                        </p>
-
-                        {/* Trust Metrics */}
-                        <div className="showcase-category__metrics">
-                            {category.metrics.map((metric) => (
-                                <div key={metric.label} className="showcase-metric">
-                                    <span className="showcase-metric__value">{metric.value}</span>
-                                    <span className="showcase-metric__label">{metric.label}</span>
-                                </div>
-                            ))}
-                        </div>
-
-                        <div className="showcase-category__header-line" />
-                    </div>
-                </motion.div>
-
-                {/* ── Project Grid ── */}
-                <motion.div
-                    className="showcase-category__grid"
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, amount: 0.1 }}
-                    variants={stagger}
-                >
-                    {category.projects.map((project, idx) => (
-                        <ProjectCard
-                            key={project.title}
-                            project={project}
-                            index={idx}
-                            featured={project.featured}
-                        />
-                    ))}
-                </motion.div>
-            </div>
-        </div>
-    );
-};
-
-/* ─────────────────────────────────────────────
-   MAIN SHOWCASE COMPONENT
-   ───────────────────────────────────────────── */
-
-const ProjectShowcase = () => {
-    const [activeCategory, setActiveCategory] = useState("all");
-
-    const filteredCategories =
-        activeCategory === "all"
-            ? projectCategories
-            : projectCategories.filter((c) => c.id === activeCategory);
-
-    return (
-        <section id="projects" className="showcase-section">
-            {/* Section header */}
-            <motion.div
-                className="showcase-section__header"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={fadeUp}
-            >
-                <div className="showcase-section__eyebrow">
-                    <Code2 size={16} />
-                    <span>Portfolio</span>
-                </div>
-                <h2 className="showcase-section__title">
-                    Crafted with <span className="showcase-section__title-accent">Precision</span>
-                </h2>
-                <p className="showcase-section__subtitle">
-                    A curated collection of projects across domains — each one designed to solve
-                    real-world problems with elegant, scalable solutions.
-                </p>
-            </motion.div>
-
-            {/* Quick stats bar */}
-            <motion.div
-                className="showcase-global-stats"
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                variants={stagger}
-            >
-                {[
-                    { icon: <TrendingUp size={18} />, value: "50+", label: "Projects Delivered" },
-                    { icon: <Users size={18} />, value: "30+", label: "Happy Clients" },
-                    { icon: <Clock size={18} />, value: "5+", label: "Years Experience" },
-                    { icon: <Globe size={18} />, value: "10+", label: "Countries Served" },
-                ].map((stat) => (
-                    <motion.div key={stat.label} className="showcase-global-stat" variants={fadeUp}>
-                        <div className="showcase-global-stat__icon">{stat.icon}</div>
-                        <div className="showcase-global-stat__value">{stat.value}</div>
-                        <div className="showcase-global-stat__label">{stat.label}</div>
-                    </motion.div>
-                ))}
-            </motion.div>
-
-            {/* Category filter tabs */}
-            <CategoryTabs
-                categories={projectCategories}
-                activeCategory={activeCategory}
-                onCategoryChange={setActiveCategory}
-            />
-
-            {/* Categorized project sections */}
-            <div className="showcase-categories">
-                {filteredCategories.map((category, index) => (
-                    <CategorySection
-                        key={category.id}
-                        category={category}
-                        index={index}
-                    />
-                ))}
-            </div>
+            <CaseStudy project={all.find((p) => p.slug === openSlug) ?? null} onClose={close} />
         </section>
     );
 };

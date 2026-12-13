@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "./styles/tokens.css";
 
-/* Base layer — colours come from the theme tokens in components/portfolio.css */
+/* ─── Base ─── */
 *,
 *::before,
 *::after {
@@ -11,19 +12,22 @@
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 80px; /* keeps anchored sections clear of the fixed header */
+    scroll-padding-top: calc(var(--header-h) + 12px);
     background-color: var(--bg);
     -webkit-text-size-adjust: 100%;
 }
 
 body {
     font-family: var(--font-sans);
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
     background-color: var(--bg);
     color: var(--text);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv11";
 }
 
 body.no-scroll {
@@ -31,22 +35,67 @@ body.no-scroll {
 }
 
 img,
-svg {
+svg,
+picture {
     display: block;
     max-width: 100%;
 }
 
-button {
+button,
+input,
+textarea,
+select {
     font: inherit;
+    color: inherit;
+}
+
+a {
+    color: inherit;
 }
 
 ::selection {
-    background: var(--selection);
+    background: var(--accent-soft);
+    color: var(--text);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* Theme switch: colours ease only while switching, so hovers stay crisp */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+    transition: background-color 0.3s var(--ease), border-color 0.3s var(--ease), color 0.3s var(--ease),
+        fill 0.3s var(--ease), box-shadow 0.3s var(--ease) !important;
+}
+
+/* Scroll reveal. Content is only hidden once JS has marked the page as able to
+   reveal it, so nothing is lost if scripts or IntersectionObserver are missing. */
+.reveal-ready [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease);
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+.reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+
+    .reveal-ready [data-reveal] {
+        opacity: 1;
+        transform: none;
+        transition: none;
     }
 
     *,

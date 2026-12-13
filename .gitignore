@@ -25,3 +25,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Original certificate files are private: never commit them.
+# Only reviewed, web-safe display copies go in public/certificates/.
+certificates-inbox/
+
+# Local working files from Claude (CVs, screenshots): never commit.
+Claude outputs/

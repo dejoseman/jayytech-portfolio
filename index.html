@@ -1,47 +1,50 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Theme boot: runs before first paint so there is no flash of the wrong theme.
-         Dark is the default for first-time visitors; a saved choice always wins. -->
+         Light is the default for first-time visitors; a saved choice always wins. -->
     <script>
       (function () {
-        var t = 'dark';
+        var root = document.documentElement;
+        var t = 'light';
         try {
-          var saved = localStorage.getItem('jt-theme');
+          var saved = localStorage.getItem('jt-theme-choice');
           if (saved === 'light' || saved === 'dark') t = saved;
         } catch (e) {}
-        var root = document.documentElement;
         root.setAttribute('data-theme', t);
         root.style.colorScheme = t;
+        if ('IntersectionObserver' in window) root.classList.add('reveal-ready');
       })();
     </script>
 
     <!-- SEO -->
-    <title>Okechukwu Joseph | Jayy Tech — Full-Stack Developer &amp; Software Engineer</title>
-    <meta name="description" content="Okechukwu Joseph (Jayy Tech) is a Full-Stack Developer and Software Engineer building scalable web applications, APIs, AI integrations and automation. Based in Lagos, Nigeria." />
-    <meta name="keywords" content="Okechukwu Joseph, Jayy Tech, full stack developer, software engineer, web developer, React, Node.js, Python, AI integration, bot development, Lagos, Nigeria" />
+    <title>Okechukwu Joseph — Full-Stack Developer &amp; Software Engineer | JayyTech</title>
+    <meta name="description" content="Okechukwu Joseph (JayyTech) is a full-stack developer and software engineer in Asaba, Delta State, Nigeria. Real projects in React, Node.js, Django, FastAPI and PostgreSQL, AI integrations, and verified qualifications." />
     <meta name="author" content="Okechukwu Joseph" />
-    <meta name="theme-color" content="#070b1d" />
+    <meta name="theme-color" content="#f8f9fc" />
     <meta name="robots" content="index, follow" />
 
     <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Okechukwu Joseph | Jayy Tech — Full-Stack Developer &amp; Software Engineer" />
-    <meta property="og:description" content="Scalable web applications, robust APIs, AI integrations and automation — engineered end to end." />
-    <!-- TODO: add public/og-image.png (1200×630) — referenced here but not in the project yet -->
-    <meta property="og:image" content="/og-image.png" />
-    <!-- TODO: Update og:url with your actual domain after deployment -->
-    <meta property="og:url" content="https://jayytech.vercel.app" />
-    <meta property="og:site_name" content="Jayy Tech Portfolio" />
+    <meta property="og:type" content="profile" />
+    <meta property="profile:first_name" content="Okechukwu" />
+    <meta property="profile:last_name" content="Joseph" />
+    <meta property="og:title" content="Okechukwu Joseph — Full-Stack Developer &amp; Software Engineer | JayyTech" />
+    <meta property="og:description" content="I build full-stack software, from the database to the interface. Real projects, case studies and verified qualifications." />
+    <meta property="og:image" content="https://jayytech-portfolio7.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="JayyTech — Okechukwu Joseph, Full-Stack Developer &amp; Software Engineer" />
+    <meta property="og:url" content="https://jayytech-portfolio7.vercel.app/" />
+    <meta property="og:site_name" content="JayyTech — Okechukwu Joseph" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Okechukwu Joseph | Jayy Tech — Full-Stack Developer &amp; Software Engineer" />
-    <meta name="twitter:description" content="Scalable web applications, robust APIs, AI integrations and automation — engineered end to end." />
-    <meta name="twitter:image" content="/og-image.png" />
+    <meta name="twitter:title" content="Okechukwu Joseph — Full-Stack Developer &amp; Software Engineer | JayyTech" />
+    <meta name="twitter:description" content="I build full-stack software, from the database to the interface. Real projects, case studies and verified qualifications." />
+    <meta name="twitter:image" content="https://jayytech-portfolio7.vercel.app/og-image.png" />
 
     <!-- Favicon (generated from the JayyTech logo) -->
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -49,38 +52,49 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Fonts (preconnect + stylesheet instead of a CSS @import chain) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
-    />
 
-    <!-- Canonical URL - TODO: update with real domain -->
-    <link rel="canonical" href="https://jayytech.vercel.app" />
+    <!-- Canonical URL (update here, in public/sitemap.xml and public/robots.txt if the domain changes) -->
+    <link rel="canonical" href="https://jayytech-portfolio7.vercel.app/" />
 
-    <!-- Structured data: tells search engines who the person behind the brand is -->
+    <!-- Structured data: the profile page and the person behind the brand -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Okechukwu Joseph",
-        "alternateName": "Jayy Tech",
-        "jobTitle": "Full-Stack Developer & Software Engineer",
-        "url": "https://jayytech.vercel.app",
-        "email": "mailto:jayytech77@gmail.com",
-        "address": { "@type": "PostalAddress", "addressLocality": "Lagos", "addressCountry": "NG" },
-        "sameAs": [
-          "https://github.com/dejoseman",
-          "https://linkedin.com/in/okechukwu-joseph"
-        ]
+        "@type": "ProfilePage",
+        "url": "https://jayytech-portfolio7.vercel.app/",
+        "name": "Okechukwu Joseph — JayyTech Portfolio",
+        "mainEntity": {
+          "@type": "Person",
+          "@id": "https://jayytech-portfolio7.vercel.app/#person",
+          "name": "Okechukwu Joseph",
+          "alternateName": "JayyTech",
+          "jobTitle": "Full-Stack Developer & Software Engineer",
+          "url": "https://jayytech-portfolio7.vercel.app/",
+          "image": "https://jayytech-portfolio7.vercel.app/og-image.png",
+          "email": "mailto:jayytech77@gmail.com",
+          "address": { "@type": "PostalAddress", "addressLocality": "Asaba", "addressRegion": "Delta State", "addressCountry": "NG" },
+          "alumniOf": { "@type": "EducationalOrganization", "name": "Aptech Computer Education" },
+          "hasCredential": [
+            {
+              "@type": "EducationalOccupationalCredential",
+              "name": "Advanced Diploma in Software Engineering",
+              "credentialCategory": "diploma",
+              "dateCreated": "2024-10-28",
+              "recognizedBy": { "@type": "Organization", "name": "Aptech Computer Education" }
+            }
+          ],
+          "knowsAbout": ["React", "JavaScript", "TypeScript", "Node.js", "Express", "Python", "Django", "FastAPI", "PostgreSQL", "REST APIs", "Generative AI integration"],
+          "sameAs": [
+            "https://github.com/dejoseman",
+            "https://www.linkedin.com/in/okechukwu-joseph"
+          ]
+        }
       }
     </script>
   </head>
   <body>
     <noscript>
-      <p style="padding:2rem;font-family:sans-serif">Okechukwu Joseph · Jayy Tech — Full-Stack Developer &amp; Software Engineer. Please enable JavaScript to view this portfolio.</p>
+      <p style="padding:2rem;font-family:sans-serif">Okechukwu Joseph · JayyTech — Full-Stack Developer &amp; Software Engineer. Please enable JavaScript to view this portfolio.</p>
     </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
