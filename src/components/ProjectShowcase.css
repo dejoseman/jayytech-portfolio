@@ -455,3 +455,99 @@
         transition: none;
     }
 }
+
+/* ─── Phone (≤ 640px): each featured project is a self-contained card ─── */
+@media (max-width: 640px) {
+    .features {
+        gap: 1.25rem;
+    }
+
+    .feature {
+        gap: 0;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .feature__media {
+        padding: 0.75rem 0.75rem 0;
+    }
+
+    .feature__body {
+        padding: 1.1rem 1.15rem 1.25rem;
+    }
+
+    .feature__title {
+        margin-top: 0.6rem;
+        font-size: var(--fs-lg);
+    }
+
+    .feature__subtitle {
+        font-size: var(--fs-base);
+    }
+
+    .feature__summary {
+        margin-top: 0.75rem;
+        font-size: var(--fs-sm);
+        line-height: 1.6;
+    }
+
+    /* Highlights live in the case study; the card stays scannable. */
+    .feature__points {
+        display: none;
+    }
+
+    .stackline {
+        margin-top: 0.9rem;
+    }
+
+    .more {
+        margin-top: 2rem;
+    }
+
+    .more__actions {
+        padding-top: 1.5rem;
+    }
+
+    /* Buttons: case study across the full width, then live site + GitHub. */
+    .plinks {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        margin-top: 1.15rem;
+    }
+
+    .plinks > .btn:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .plinks .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .plinks .btn-ghost {
+        border: 1px solid var(--border-strong);
+    }
+
+    .plinks__gh {
+        margin-left: 0;
+        border-color: var(--border-strong);
+        background: var(--surface-2);
+        width: 44px;
+        height: 44px;
+    }
+
+    .plinks > .plinks__gh:nth-child(2) {
+        grid-column: 2;
+    }
+}
+
+@media (hover: none) {
+    .feature__media:hover .shot__frame img,
+    .pcard__media:hover .shot__frame img {
+        transform: none;
+    }
+}

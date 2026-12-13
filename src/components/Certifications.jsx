@@ -13,10 +13,12 @@ import {
 import Modal from "./Modal";
 import SectionHeading from "./sections/SectionHeading";
 import { publishedCertifications, CREDENTIAL_KINDS, CREDENTIAL_GROUPS } from "../data/certifications";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import "./Certifications.css";
 
 const FEATURED_LIMIT = 6;
 const SUBJECTS_PREVIEW = 12;
+const SUBJECTS_PREVIEW_PHONE = 6;
 
 /** Collapse grouped credentials (e.g. one programme's set of certificates) into a single card. */
 const buildCards = (list) => {
@@ -104,9 +106,11 @@ const CertCard = ({ cert, onView }) => {
 
 const GroupCard = ({ group, onView }) => {
     const [showAll, setShowAll] = useState(false);
+    const isPhone = useMediaQuery("(max-width: 640px)");
+    const preview = isPhone ? SUBJECTS_PREVIEW_PHONE : SUBJECTS_PREVIEW;
     const issued = formatIssued(group.issued);
-    const subjects = showAll ? group.members : group.members.slice(0, SUBJECTS_PREVIEW);
-    const hidden = group.members.length - SUBJECTS_PREVIEW;
+    const subjects = showAll ? group.members : group.members.slice(0, preview);
+    const hidden = group.members.length - preview;
     return (
         <article className="ccard ccard--group" data-reveal>
             <div className="ccard__thumb ccard__thumb--stack" onClick={() => onView(0)} aria-hidden="true">

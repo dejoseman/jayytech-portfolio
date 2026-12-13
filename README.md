@@ -11,7 +11,8 @@ Personal portfolio of **Okechukwu Joseph** (JayyTech), full-stack developer and 
 - **Projects** taken from [github.com/dejoseman](https://github.com/dejoseman). Each description is written from the repository's source code. The site shows featured projects first, a "View all" collection, and an accessible case study for every project, with deep links (`/#project-<slug>`).
 - **Certifications & Qualifications** with a keyboard-accessible certificate viewer. The section only appears once credentials have been verified and approved.
 - **Skills** marked by evidence: used in public projects, or formal training.
-- Editorial light theme by default and a deep-navy dark theme, with no flash on load, a saved preference, and support for reduced-motion settings.
+- Deep-navy dark theme by default and an editorial light theme, with no flash on load, a saved preference, and support for reduced-motion settings.
+- A dedicated phone layout (≤ 640px): projects as self-contained cards, compact lists, 44px touch targets and no sticky hover effects on touch screens.
 - Original 3D hero artwork, rendered offline from `scripts/art` (no WebGL at runtime).
 - Contact via EmailJS form, WhatsApp and email.
 - SEO: canonical URL, Open Graph/Twitter cards, `ProfilePage` + `Person` and project `ItemList` structured data, sitemap and robots.

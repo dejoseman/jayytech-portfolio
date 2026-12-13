@@ -98,10 +98,10 @@ Edit or delete its entry, and delete its files from `public/certificates/` if it
 
 ## 3. Design system
 
-- **Tokens:** `src/styles/tokens.css`. Light is the default (`:root`); dark overrides sit under `[data-theme="dark"]`. Change colours there, never inside components.
+- **Tokens:** `src/styles/tokens.css`. Light values sit in `:root` and dark overrides under `[data-theme="dark"]`. Visitors get dark by default (`DEFAULT_THEME` in `src/hooks/useTheme.js` and the boot script in `index.html` must agree); their own toggle choice is saved and always wins. Change colours there, never inside components.
 - **Contrast:** every text colour has been checked against `--bg`, `--surface` and `--surface-2` (WCAG AA, 4.5:1). `--border-input` is the ≥3:1 boundary for form fields. Re-check any colour you change, for example with a contrast checker.
 - **Type:** Geist (UI and display) and Geist Mono (labels), self-hosted via `@fontsource-variable/*` (OFL licence). No Google Fonts request.
-- **Theme:** `index.html` sets the theme before first paint. A visitor's explicit choice is saved under `jt-theme-choice` and always wins. First-time visitors get light.
+- **Theme:** `index.html` sets the theme before first paint. A visitor's explicit choice is saved under `jt-theme-choice` and always wins. First-time visitors get dark.
 - **Motion:** elements with `data-reveal` fade in once (`src/hooks/useReveal.js`). Everything is visible immediately under `prefers-reduced-motion` or without IntersectionObserver.
 - **Layout:** sections live in `src/components/sections/`. Shared styles are in `src/components/portfolio.css`.
 

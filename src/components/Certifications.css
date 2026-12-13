@@ -335,3 +335,20 @@
         transition: none;
     }
 }
+
+@media (max-width: 640px) {
+    .ccard--group .ccard__thumb {
+        aspect-ratio: 16 / 9;
+    }
+
+    .ccard__detail {
+        font-size: var(--fs-xs);
+        line-height: 1.6;
+    }
+}
+
+@media (hover: none) {
+    .ccard:hover .ccard__thumb img {
+        transform: none;
+    }
+}

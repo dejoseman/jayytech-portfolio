@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from "react";
  */
 // v2 key: earlier versions saved the old dark default automatically, which was never a real visitor choice
 export const THEME_STORAGE_KEY = "jt-theme-choice";
-export const DEFAULT_THEME = "light";
+export const DEFAULT_THEME = "dark";
 const THEMES = ["light", "dark"];
 const META_COLORS = { light: "#f8f9fc", dark: "#081426" };
 let transitionTimer;
